@@ -9,6 +9,12 @@ The Android app is a visible, user-launched companion. Its current iteration ope
 - The scanner stops automatically or through the Stop control.
 - No pairing, GATT connection, characteristic reads/writes, device identity collection, or control is performed.
 
+### LAN / ADB exposure audit
+- Operator opens a dedicated LAN audit screen and enters a private IPv4 /24 prefix.
+- The screen checks only hosts .1–.32 on TCP port 5555, using short timeouts and a low request rate.
+- It sends no ADB protocol data, performs no pairing or authentication attempt, and executes no commands.
+- A reachable port is an exposure indicator only; it does not prove that ADB is present or that a device is vulnerable.
+
 ## Planned safe extensions
 1. LAN inventory for a user-selected lab subnet, with conservative rate limits and clear scan status.
 2. ADB exposure assessment: detect reachable ADB endpoints and report exposure without attempting authentication, pairing bypass, shell access, or command execution.
