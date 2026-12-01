@@ -10,6 +10,9 @@ A defensive, fully in-memory malware-behavior simulation lab. This project model
 - Virtual file catalogue and simulated file-modification events.
 - Rule-based detector with explainable indicators.
 - Quarantine state and incident timeline.
+- Named, abstract behavior profiles (worm-like, locker-like, botnet-like, mixed) for controlled training scenarios.
+- In-memory virtual command plane: status, scan, isolate, release, and lab-only broadcast.
+- Android companion test plan for a visible, local-only dashboard.
 - JSON report export to stdout or a user-selected report path.
 - Unit tests; Python 3.10+, standard library only.
 
@@ -39,5 +42,7 @@ No real malware code, exploit, persistence mechanism, credential collection, eva
 - `vanthex_lab/model.py` — typed simulation state.
 - `vanthex_lab/engine.py` — deterministic simulation engine.
 - `vanthex_lab/detector.py` — defensive scoring and quarantine.
+- `vanthex_lab/profiles.py` — non-operational synthetic behavior presets.
+- `vanthex_lab/control_plane.py` — in-memory commands for virtual nodes only.
 - `vanthex_lab/cli.py` — command-line interface.
 - `tests/` — unit tests.
