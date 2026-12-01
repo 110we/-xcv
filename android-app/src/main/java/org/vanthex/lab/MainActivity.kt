@@ -144,10 +144,11 @@ class MainActivity : Activity() {
             bleDevices.clear()
             bleCallback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    val address = result.device.address ?: "unknown"
-                    val masked = if (address.length >= 5) "••:••:••:" + address.takeLast(5) else "hidden"
-                    val name = result.scanRecord?.deviceName ?: "Unnamed BLE device"
-                    bleDevices[address] = "$name | RSSI ${result.rssi} dBm | $masked"
+                    val record = result.scanRecord
+                    val name = record?.deviceName ?: "Unnamed BLE device"
+                    val uuids = record?.serviceUuids?.joinToString(", ") { it.uuid.toString() } ?: "no advertised service UUID"
+                    val key = "$name|$uuids"
+                    bleDevices[key] = "$name | RSSI ${result.rssi} dBm | $uuids"
                     runOnUiThread { bleView.text = bleDevices.values.joinToString("\n").ifBlank { "Scanning…" } }
                 }
                 override fun onScanFailed(errorCode: Int) {
