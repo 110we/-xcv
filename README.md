@@ -46,3 +46,8 @@ No real malware code, exploit, persistence mechanism, credential collection, eva
 - `vanthex_lab/control_plane.py` — in-memory commands for virtual nodes only.
 - `vanthex_lab/cli.py` — command-line interface.
 - `tests/` — unit tests.
+
+
+## Android lab companion
+
+The `android-lab-companion` branch contains the Android research console, bounded BLE advertisement discovery, and a read-only private-LAN TCP/5555 exposure check. The LAN check is limited to the first 32 hosts of an operator-entered private `/24` prefix and does not send ADB protocol data, pair, authenticate, or execute commands. This is source code only; an APK build and device test have not yet been verified.
