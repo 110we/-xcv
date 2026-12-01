@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.pm.PackageManager
+import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -69,6 +70,10 @@ class MainActivity : Activity() {
         startButton = actionButton("") { running = !running; updateUi(); record(if (running) "Lab session started" else "Lab session stopped") }
         content.addView(startButton)
         content.addView(actionButton("RUN SYNTHETIC PROPAGATION STEP") { runPropagationStep() })
+        content.addView(space(18))
+        content.addView(label("LAN / ADB EXPOSURE AUDIT", 13, Color.LTGRAY, true))
+        content.addView(label("Read-only check of a user-selected private subnet. No pairing, authentication, or command execution.", 11, Color.rgb(145, 165, 185), false))
+        content.addView(actionButton("OPEN LAN AUDIT") { startActivity(Intent(this, LanAuditActivity::class.java)) })
         content.addView(space(18))
         content.addView(label("BLUETOOTH / BLE DISCOVERY", 13, Color.LTGRAY, true))
         content.addView(label("Opt-in 10-second scan of public BLE advertisements only. No pairing, connection, writes, or device control.", 11, Color.rgb(145, 165, 185), false))
