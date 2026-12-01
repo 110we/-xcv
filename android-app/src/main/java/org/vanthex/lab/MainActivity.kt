@@ -1,6 +1,15 @@
 package org.vanthex.lab
 
+import android.Manifest
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.graphics.Color
 import android.view.View
@@ -26,6 +35,11 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var nodesView: TextView
     private lateinit var logView: TextView
+    private lateinit var bleView: TextView
+    private var bleScanning = false
+    private var bleCallback: ScanCallback? = null
+    private val bleHandler = Handler(Looper.getMainLooper())
+    private val bleDevices = linkedMapOf<String, String>()
     private lateinit var lockPanel: LinearLayout
     private lateinit var startButton: Button
 
@@ -55,6 +69,13 @@ class MainActivity : Activity() {
         startButton = actionButton("") { running = !running; updateUi(); record(if (running) "Lab session started" else "Lab session stopped") }
         content.addView(startButton)
         content.addView(actionButton("RUN SYNTHETIC PROPAGATION STEP") { runPropagationStep() })
+        content.addView(space(18))
+        content.addView(label("BLUETOOTH / BLE DISCOVERY", 13, Color.LTGRAY, true))
+        content.addView(label("Opt-in 10-second scan of public BLE advertisements only. No pairing, connection, writes, or device control.", 11, Color.rgb(145, 165, 185), false))
+        content.addView(actionButton("SCAN NEARBY BLE DEVICES (10 SEC)") { requestBleScan() })
+        content.addView(actionButton("STOP BLE SCAN") { stopBleScan() })
+        bleView = label("No BLE scan yet.", 12, Color.rgb(190, 205, 220), false)
+        content.addView(bleView)
         content.addView(actionButton("RAISE IN-APP LOCK-SCREEN SCENARIO") { showSimulatedLock() })
         content.addView(actionButton("DISMISS SCENARIO / RECOVER") { dismissSimulatedLock() })
 
@@ -82,12 +103,90 @@ class MainActivity : Activity() {
         logView = label("No events yet.", 12, Color.rgb(175, 190, 205), false)
         content.addView(logView)
         content.addView(space(12))
-        content.addView(label("Scope: synthetic nodes and an in-app scenario overlay. No device lock, boot persistence, self-propagation, external command execution, or access to other apps.", 10, Color.rgb(130, 148, 166), false))
+        content.addView(label("Scope: synthetic nodes, an in-app scenario overlay, and read-only BLE advertisement discovery. No device lock, boot persistence, self-propagation, external command execution, or access to other apps.", 10, Color.rgb(130, 148, 166), false))
 
         scroll.addView(content)
         root.addView(scroll)
         setContentView(root)
         updateUi()
+    }
+
+    private fun requestBleScan() {
+        val permission = if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(permission), 4102)
+            return
+        }
+        startBleScan()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 4102) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) startBleScan()
+            else record("BLE scan not started: permission declined")
+        }
+    }
+
+    private fun startBleScan() {
+        if (bleScanning) return
+        try {
+            val manager = getSystemService(BLUETOOTH_SERVICE) as BluetoothManager
+            val adapter = manager.adapter
+            if (adapter == null || !adapter.isEnabled) {
+                record("BLE unavailable: adapter missing or Bluetooth switched off")
+                return
+            }
+            val scanner = adapter.bluetoothLeScanner ?: run {
+                record("BLE scanner unavailable")
+                return
+            }
+            bleDevices.clear()
+            bleCallback = object : ScanCallback() {
+                override fun onScanResult(callbackType: Int, result: ScanResult) {
+                    val address = result.device.address ?: "unknown"
+                    val masked = if (address.length >= 5) "••:••:••:" + address.takeLast(5) else "hidden"
+                    val name = result.scanRecord?.deviceName ?: "Unnamed BLE device"
+                    bleDevices[address] = "$name | RSSI ${result.rssi} dBm | $masked"
+                    runOnUiThread { bleView.text = bleDevices.values.joinToString("\n").ifBlank { "Scanning…" } }
+                }
+                override fun onScanFailed(errorCode: Int) {
+                    runOnUiThread { record("BLE scan failed: platform error $errorCode") }
+                }
+            }
+            scanner.startScan(bleCallback)
+            bleScanning = true
+            bleView.text = "Scanning for 10 seconds…"
+            record("BLE discovery started; public advertisements only")
+            bleHandler.postDelayed({ stopBleScan() }, 10_000L)
+        } catch (_: SecurityException) {
+            record("BLE scan blocked by Android permission policy")
+        } catch (e: Exception) {
+            record("BLE scan could not start: ${e.javaClass.simpleName}")
+        }
+        updateUi()
+    }
+
+    private fun stopBleScan() {
+        val callback = bleCallback ?: return
+        try {
+            val manager = getSystemService(BLUETOOTH_SERVICE) as BluetoothManager
+            manager.adapter?.bluetoothLeScanner?.stopScan(callback)
+        } catch (_: Exception) { }
+        bleCallback = null
+        bleScanning = false
+        bleHandler.removeCallbacksAndMessages(null)
+        if (::bleView.isInitialized) {
+            bleView.text = if (bleDevices.isEmpty()) "Scan stopped. No BLE advertisements observed."
+            else "Scan complete — ${bleDevices.size} device(s):\n" + bleDevices.values.joinToString("\n")
+        }
+        record("BLE discovery stopped")
+        updateUi()
+    }
+
+    override fun onDestroy() {
+        stopBleScan()
+        super.onDestroy()
     }
 
     private fun runPropagationStep() {
