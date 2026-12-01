@@ -3,6 +3,7 @@ package org.vanthex.lab
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -11,80 +12,138 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Visible, local-only Android companion. All controls affect synthetic lab state. */
+/** Visible Android companion. Commands only change synthetic in-app lab objects. */
 class MainActivity : Activity() {
-    private lateinit var stateView: TextView
-    private lateinit var logView: TextView
+    private enum class NodeState { CLEAN, ALERT, ISOLATED }
+    private data class LabNode(val id: String, var state: NodeState = NodeState.CLEAN)
+
+    private val nodes = mutableListOf(
+        LabNode("LAB-01"), LabNode("LAB-02"), LabNode("LAB-03"), LabNode("LAB-04")
+    )
+    private val events = mutableListOf<String>()
     private var running = false
-    private val virtualNodes = 4
+    private var simulatedLockOverlay = false
+    private lateinit var statusView: TextView
+    private lateinit var nodesView: TextView
+    private lateinit var logView: TextView
+    private lateinit var lockPanel: LinearLayout
+    private lateinit var startButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(12, 16, 24)
         window.navigationBarColor = Color.rgb(12, 16, 24)
         render()
-        log("Lab companion opened")
+        record("Lab companion opened")
     }
 
     private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 36, 28, 24)
+            setPadding(24, 28, 24, 20)
             setBackgroundColor(Color.rgb(12, 16, 24))
         }
         val scroll = ScrollView(this)
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, 24)
-        }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         content.addView(label("VANTHEX-LAB", 28, Color.WHITE, true))
-        content.addView(label("ANDROID COMPANION  •  LOCAL LAB MODE", 12, Color.rgb(93, 190, 220), true))
-        content.addView(space(22))
-        content.addView(label("EXPERIMENT STATUS", 13, Color.LTGRAY, true))
-        stateView = label(statusText(), 18, Color.WHITE, false)
-        content.addView(stateView)
-        content.addView(space(18))
-
-        content.addView(actionButton(if (running) "STOP LAB SESSION" else "START LAB SESSION") {
-            running = !running
-            refreshState()
-            log(if (running) "Session started" else "Session stopped")
-        })
-        content.addView(actionButton("RUN SYNTHETIC SCAN") {
-            log("Synthetic scan complete: $virtualNodes virtual nodes checked; no device scan performed")
-        })
-        content.addView(actionButton("ISOLATE VIRTUAL NODE") {
-            log("Isolation event recorded for virtual node LAB-02")
-        })
-        content.addView(actionButton("RELEASE VIRTUAL NODE") {
-            log("Virtual node LAB-02 released")
-        })
-        content.addView(space(22))
-        content.addView(label("EVENT LOG", 13, Color.LTGRAY, true))
-        logView = label("Waiting for events…", 13, Color.rgb(185, 198, 212), false)
-        content.addView(logView)
+        content.addView(label("ANDROID RESEARCH CONSOLE  /  BUILD 0.2", 11, Color.rgb(93, 190, 220), true))
         content.addView(space(16))
-        content.addView(label("Safety: controls affect this app's synthetic lab state only. Device lock, persistence, propagation, and external command execution are not implemented.", 11, Color.rgb(135, 150, 166), false))
+        content.addView(label("SESSION OVERVIEW", 13, Color.LTGRAY, true))
+        statusView = label("", 16, Color.WHITE, false)
+        content.addView(statusView)
+        startButton = actionButton("") { running = !running; updateUi(); record(if (running) "Lab session started" else "Lab session stopped") }
+        content.addView(startButton)
+        content.addView(actionButton("RUN SYNTHETIC PROPAGATION STEP") { runPropagationStep() })
+        content.addView(actionButton("RAISE IN-APP LOCK-SCREEN SCENARIO") { showSimulatedLock() })
+        content.addView(actionButton("DISMISS SCENARIO / RECOVER") { dismissSimulatedLock() })
+
+        content.addView(space(18))
+        content.addView(label("VIRTUAL NODE FLEET", 13, Color.LTGRAY, true))
+        nodesView = label("", 14, Color.rgb(190, 205, 220), false)
+        content.addView(nodesView)
+        content.addView(actionButton("ISOLATE LAB-02") { setNodeState("LAB-02", NodeState.ISOLATED) })
+        content.addView(actionButton("RELEASE LAB-02") { setNodeState("LAB-02", NodeState.CLEAN) })
+
+        lockPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 18, 16, 18)
+            setBackgroundColor(Color.rgb(74, 20, 28))
+            addView(label("SIMULATED LOCK SCREEN", 18, Color.WHITE, true))
+            addView(label("This is an in-app training scenario only. Android remains fully accessible.", 13, Color.WHITE, false))
+            addView(actionButton("EXIT SCENARIO") { dismissSimulatedLock() })
+            visibility = View.GONE
+        }
+        content.addView(space(12))
+        content.addView(lockPanel)
+
+        content.addView(space(18))
+        content.addView(label("AUDIT EVENT LOG", 13, Color.LTGRAY, true))
+        logView = label("No events yet.", 12, Color.rgb(175, 190, 205), false)
+        content.addView(logView)
+        content.addView(space(12))
+        content.addView(label("Scope: synthetic nodes and an in-app scenario overlay. No device lock, boot persistence, self-propagation, external command execution, or access to other apps.", 10, Color.rgb(130, 148, 166), false))
 
         scroll.addView(content)
         root.addView(scroll)
         setContentView(root)
+        updateUi()
     }
 
-    private fun statusText(): String =
-        "SESSION: " + (if (running) "ACTIVE" else "IDLE") +
-        "\nVIRTUAL NODES: " + virtualNodes +
-        "\nCONTROL CHANNEL: NOT CONNECTED"
+    private fun runPropagationStep() {
+        if (!running) {
+            record("Propagation step rejected: start the lab session first")
+            return
+        }
+        val source = nodes.firstOrNull { it.state == NodeState.ALERT }
+        val target = nodes.firstOrNull { it.state == NodeState.CLEAN }
+        if (source == null && target != null) {
+            target.state = NodeState.ALERT
+            record("Synthetic event: ${target.id} marked ALERT (seed event)")
+        } else if (source != null && target != null) {
+            target.state = NodeState.ALERT
+            record("Synthetic edge: ${source.id} -> ${target.id}")
+        } else {
+            record("Propagation step complete: no eligible virtual targets")
+        }
+        updateUi()
+    }
 
-    private fun refreshState() { stateView.text = statusText() }
+    private fun setNodeState(id: String, state: NodeState) {
+        val node = nodes.firstOrNull { it.id == id } ?: return
+        node.state = state
+        record("${node.id} state changed to $state")
+        updateUi()
+    }
+
+    private fun showSimulatedLock() {
+        simulatedLockOverlay = true
+        lockPanel.visibility = View.VISIBLE
+        record("In-app lock-screen scenario displayed; Android system lock unchanged")
+    }
+
+    private fun dismissSimulatedLock() {
+        simulatedLockOverlay = false
+        if (::lockPanel.isInitialized) lockPanel.visibility = View.GONE
+        record("In-app scenario dismissed; lab controls restored")
+    }
+
+    private fun updateUi() {
+        if (!::statusView.isInitialized) return
+        statusView.text = "SESSION: ${if (running) "ACTIVE" else "IDLE"}\nVIRTUAL NODES: ${nodes.size}\nALERT: ${nodes.count { it.state == NodeState.ALERT }}   ISOLATED: ${nodes.count { it.state == NodeState.ISOLATED }}\nREMOTE CHANNEL: DISCONNECTED"
+        startButton.text = if (running) "STOP LAB SESSION" else "START LAB SESSION"
+        nodesView.text = nodes.joinToString("\n") { "${it.id}    ${it.state}" }
+        logView.text = if (events.isEmpty()) "No events yet." else events.takeLast(30).asReversed().joinToString("\n")
+    }
+
+    private fun record(message: String) {
+        val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+        events.add("[$time] $message")
+        if (::logView.isInitialized) updateUi()
+    }
 
     private fun actionButton(caption: String, action: () -> Unit) =
-        Button(this).apply {
-            text = caption
-            isAllCaps = false
-            setOnClickListener { action() }
-        }
+        Button(this).apply { text = caption; isAllCaps = false; setOnClickListener { action() } }
 
     private fun label(value: String, size: Int, color: Int, bold: Boolean) =
         TextView(this).apply {
@@ -92,15 +151,8 @@ class MainActivity : Activity() {
             textSize = size.toFloat()
             setTextColor(color)
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, 8, 0, 8)
+            setPadding(0, 7, 0, 7)
         }
 
-    private fun space(heightPx: Int) = TextView(this).apply { this.height = heightPx }
-
-    private fun log(message: String) {
-        val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
-        if (::logView.isInitialized) {
-            logView.text = "[$stamp] $message\n" + logView.text.toString()
-        }
-    }
+    private fun space(heightPx: Int) = TextView(this).apply { height = heightPx }
 }
