@@ -1,0 +1,19 @@
+[submodule "data/zh/raw/unihan"]
+	path = data/zh/raw/unihan
+	url = https://github.com/unicode-org/unihan-database.git
+
+[submodule "data/zh/raw/makemeahanzi"]
+	path = data/zh/raw/makemeahanzi
+	url = https://github.com/skishore/makemeahanzi.git
+
+[submodule "data/zh/raw/opencc"]
+	path = data/zh/raw/opencc
+	url = https://github.com/BYVoid/OpenCC.git
+
+[submodule "data/zh/raw/jieba"]
+	path = data/zh/raw/jieba
+	url = https://github.com/fxsjy/jieba.git
+
+[submodule "data/zh/raw/hsk-vocabulary"]
+	path = data/zh/raw/hsk-vocabulary
+	url = https://github.com/drkameleon/complete-hsk-vocabulary.git
