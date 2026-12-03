@@ -1,0 +1,120 @@
+version = 1
+updated = "2026-12-03"
+project = "VANTHEX Chinese Foundation Data"
+
+[[source]]
+id = "unihan"
+name = "Unicode Han Database (Unihan)"
+url = "https://github.com/unicode-org/unihan-database"
+license = "Unicode-3.0"
+covers = ["汉字编码属性", "读音", "部首", "笔画相关属性", "异体关系"]
+status = "reviewed"
+notes = "保留 Unicode 许可声明；以具体发布版本为准。"
+
+[[source]]
+id = "cc-cedict"
+name = "CC-CEDICT"
+url = "https://www.mdbg.net/chinese/dictionary?lang=en&page=cc-cedict"
+license = "CC-BY-SA-4.0"
+covers = ["简繁词条", "拼音", "英文释义"]
+status = "reviewed"
+notes = "再分发需署名并遵守相同方式共享；使用正式发布版本并记录下载日期与校验值。"
+
+[[source]]
+id = "make-me-a-hanzi-dictionary"
+name = "Make Me a Hanzi dictionary data"
+url = "https://github.com/skishore/makemeahanzi"
+license = "LGPL-3.0-or-later"
+covers = ["常用汉字", "读音", "部首", "部件拆分", "字形说明"]
+status = "reviewed"
+notes = "仅适用于字典数据；必须随上游 COPYING 文件核验。"
+
+[[source]]
+id = "make-me-a-hanzi-graphics"
+name = "Make Me a Hanzi graphics data"
+url = "https://github.com/skishore/makemeahanzi"
+license = "Arphic-Public-License"
+covers = ["笔顺", "笔画路径", "字形图形"]
+status = "reviewed"
+notes = "与字典数据分开存放、分开附带许可；不得误标为 LGPL。"
+
+[[source]]
+id = "opencc"
+name = "OpenCC"
+url = "https://github.com/BYVoid/OpenCC"
+license = "Apache-2.0"
+covers = ["简体与繁体转换", "地区词汇转换配置"]
+status = "reviewed"
+notes = "代码、配置和词典数据应按上游各自声明保留许可。"
+
+[[source]]
+id = "jieba"
+name = "jieba Chinese text segmentation"
+url = "https://github.com/fxsjy/jieba"
+license = "MIT"
+covers = ["中文分词实现", "词频词典"]
+status = "reviewed"
+notes = "算法实现与随附词典数据分别核验；VANTHEX 可将其作为参考/可选工具，不把分词结果当作语法真值。"
+
+[[source]]
+id = "complete-hsk-vocabulary"
+name = "Complete HSK Vocabulary"
+url = "https://github.com/drkameleon/complete-hsk-vocabulary"
+license = "MIT (upstream repository; verify exact revision)"
+covers = ["HSK 词表", "等级标签"]
+status = "planned"
+notes = "导入前核验仓库当前 LICENSE 与数据来源。"
+
+[[source]]
+id = "tatoeba"
+name = "Tatoeba sentences"
+url = "https://tatoeba.org/"
+license = "CC-BY-2.0-FR (per contribution; verify each record)"
+covers = ["例句", "翻译", "语言使用实例"]
+status = "planned"
+notes = "逐条保留句子 ID、作者与许可；只导入允许再分发的贡献。"
+
+[[source]]
+id = "subtlex-ch"
+name = "SUBTLEX-CH Chinese word frequency"
+url = "https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexch"
+license = "verify-before-import"
+covers = ["词频", "字频"]
+status = "planned"
+notes = "先核验原始论文、数据下载页与再分发条件，不从第三方打包项目推断许可证。"
+
+[[source]]
+id = "vanthex-programming-zh"
+name = "VANTHEX Chinese Programming Lexicon"
+url = "internal: authored in this repository"
+license = "project license to be selected"
+covers = ["关键字", "运算词", "类型", "标准库术语", "错误诊断", "语法语义"]
+status = "planned"
+notes = "原创维护；每个词条都要绑定确定语义、语法位置、类型约束和示例。"
+
+[[source]]
+id = "grammar-corpus"
+name = "Chinese grammar reference collection"
+url = "multiple sources; each source to be registered separately"
+license = "verify-before-import"
+covers = ["词性", "句法", "语法点", "构词", "搭配"]
+status = "planned"
+notes = "优先开放许可数据；不复制受版权保护的教材或商业词典。"
+
+[[source]]
+id = "idioms-proverbs"
+name = "成语、俗语、惯用语资料"
+url = "multiple sources; each source to be registered separately"
+license = "verify-before-import"
+covers = ["成语", "俗语", "惯用表达", "典故索引"]
+status = "planned"
+notes = "事实性词条与受版权保护的释义/例句分开审查。"
+
+[[source]]
+id = "punctuation-orthography"
+name = "中文标点与文字规范"
+url = "standards and open reference sources to be registered"
+license = "verify-before-import"
+covers = ["中文标点", "全半角", "Unicode 规范化", "简繁与异体字规范"]
+status = "planned"
+notes = "标准文本可能受版权或授权限制；优先存储自编规则和引用元数据，不复制未获授权全文。"
