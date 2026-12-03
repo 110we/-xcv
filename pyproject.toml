@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vanthex-lab"
 version = "0.1.0"
-description = "Safe in-memory malware behavior simulation and defensive detection lab"
+description = "VANTHEX project workspace and Chinese-native language data tooling"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
 vanthex-lab = "vanthex_lab.cli:main"
+vanthex-zh-data = "tools.zh_import:main"
 
 [tool.setuptools]
-packages = ["vanthex_lab"]
+packages = ["vanthex_lab", "tools"]

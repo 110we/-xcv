@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VANTHEX Chinese Lexicon Entry",
+  "type": "object",
+  "required": [
+    "record_id",
+    "source_id",
+    "license"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traditional": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "simplified": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pinyin": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "part_of_speech": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "radical": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "strokes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "frequency": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license": {
+      "type": "string"
+    },
+    "attribution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_record_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}
