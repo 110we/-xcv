@@ -46,6 +46,12 @@
         "type": "string"
       }
     },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "part_of_speech": {
       "type": "array",
       "items": {
@@ -71,6 +77,24 @@
         "null"
       ],
       "minimum": 0
+    },
+    "codepoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "character": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "region": {
       "type": [

@@ -1,5 +1,5 @@
-[submodule "data/zh/raw/unihan"]
-	path = data/zh/raw/unihan
+[submodule "data/zh/raw/unihan-review"]
+	path = data/zh/raw/unihan-review
 	url = https://github.com/unicode-org/unihan-database.git
 
 [submodule "data/zh/raw/makemeahanzi"]

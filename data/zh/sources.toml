@@ -1,15 +1,24 @@
-version = 2
+version = 3
 updated = "2026-12-03"
 project = "VANTHEX Chinese Foundation Data"
 
 [[source]]
-id = "unihan"
-name = "Unicode Han Database (Unihan)"
+id = "unihan-ucd"
+name = "Unicode Character Database — Unihan"
+url = "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip"
+license = "Unicode-3.0"
+covers = ["汉字编码属性", "普通话/粤语等读音属性", "部首", "笔画", "字义", "简繁异体关系", "其他 Unicode 汉字属性"]
+status = "reviewed"
+notes = "完整数据库从 Unicode UCD 官方 Unihan.zip 获取；导入器记录实际下载 SHA-256。"
+
+[[source]]
+id = "unihan-review"
+name = "Unicode Unihan provisional review repository"
 url = "https://github.com/unicode-org/unihan-database"
 license = "Unicode-3.0"
-covers = ["汉字编码属性", "读音", "部首", "笔画相关属性", "异体关系"]
+covers = ["尚在审阅的 Unihan 属性提案"]
 status = "reviewed"
-notes = "Git 子模块固定版本；保留 Unicode 许可声明。"
+notes = "仅为审阅用临时数据，不等于完整 Unihan 数据库；固定 Git 子模块仅供差异参考。"
 
 [[source]]
 id = "cc-cedict"
@@ -19,7 +28,7 @@ download_url = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_m
 license = "CC-BY-SA-4.0"
 covers = ["简繁词条", "拼音", "英文释义"]
 status = "reviewed"
-notes = "官方导出；下载时记录版本、时间与 SHA-256。再分发须署名并遵守相同方式共享。"
+notes = "MDBG 官方导出；下载时记录版本、时间与 SHA-256。再分发须署名并遵守相同方式共享。"
 
 [[source]]
 id = "make-me-a-hanzi-dictionary"
@@ -28,7 +37,7 @@ url = "https://github.com/skishore/makemeahanzi"
 license = "LGPL-3.0-or-later"
 covers = ["常用汉字", "读音", "部首", "部件拆分", "字形说明"]
 status = "reviewed"
-notes = "Git 子模块固定版本；仅字典数据适用此许可，随上游 COPYING 文件核验。"
+notes = "Git 子模块固定版本；仅字典数据适用此许可，须保留 COPYING/LGPL。"
 
 [[source]]
 id = "make-me-a-hanzi-graphics"
@@ -61,10 +70,10 @@ notes = "Git 子模块固定版本；算法实现与随附词典数据分别核�
 id = "complete-hsk-vocabulary"
 name = "Complete HSK Vocabulary"
 url = "https://github.com/drkameleon/complete-hsk-vocabulary"
-license = "MIT (repository license; individual data provenance still requires review)"
-covers = ["HSK 词表", "等级标签"]
-status = "planned"
-notes = "已核验固定版本仓库含 MIT LICENSE；正式导入前仍需核对数据来源和许可适用范围。"
+license = "MIT"
+covers = ["HSK 2.0/3.0 词条", "课程等级归属"]
+status = "reviewed"
+notes = "固定版本含 MIT LICENSE；本项目仅提取 simplified 与 level 字段，不导入其混合来源的释义、拼音、词频、部首和词性字段。"
 
 [[source]]
 id = "tatoeba"
@@ -82,7 +91,7 @@ url = "https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/s
 license = "verify-before-redistribution"
 covers = ["词频", "字频", "词性频率", "拼音"]
 status = "planned"
-notes = "官方页面提供数据下载与论文引用方式，但当前尚未确认数据再分发许可；暂不打包数据。"
+notes = "官方页面提供数据下载与论文引用方式，但尚未确认再分发许可；暂不打包数据。"
 
 [[source]]
 id = "vanthex-programming-zh"
