@@ -46,3 +46,15 @@ No real malware code, exploit, persistence mechanism, credential collection, eva
 - `vanthex_lab/control_plane.py` — in-memory commands for virtual nodes only.
 - `vanthex_lab/cli.py` — command-line interface.
 - `tests/` — unit tests.
+
+## 使用方法
+
+要求 Python 3.10+，无第三方依赖：
+```bash
+git clone https://github.com/110we/VANTHEX-LAB.git
+cd VANTHEX-LAB
+pip install -e .
+vanthex-lab --help     # 查看子命令
+python -m pytest -q    # 运行测试
+```
+android-companion/ 为 Android 侧配套界面，可单独查看。
